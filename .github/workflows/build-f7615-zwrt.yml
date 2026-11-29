@@ -1,0 +1,76 @@
+name: F7615MV30 WiFi build (ZWRT 7.3.4)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ack antlr3 asciidoc autoconf automake autopoint binutils bison build-essential bzip2 ccache clang cmake cpio curl device-tree-compiler ecj fastjar flex gawk gettext gcc-multilib g++-multilib git gnutls-dev gperf haveged help2man intltool lib32gcc-s1 libc6-dev-i386 libelf-dev libglib2.0-dev libgmp3-dev libltdl-dev libmpc-dev libmpfr-dev libncurses-dev libpython3-dev libreadline-dev libssl-dev libtool libyaml-dev libz-dev lld llvm lrzsz mkisofs msmtp nano ninja-build p7zip patch pkgconf python3 python3-pip python3-ply python3-docutils python3-pyelftools qemu-utils re2c rsync scons squashfs-tools subversion swig texinfo uglifyjs unzip vim wget xmlto xxd zlib1g-dev zstd
+
+      - name: Add F7615MV30 adaptation
+        run: |
+          BASE=https://raw.githubusercontent.com/rodsonw/zx279133-ponwrt-build/main
+          mkdir -p target/linux/zte/patches-7.3 target/linux/zte/dts
+          curl -fsSL "$BASE/wifi-470-pci-host.patch" -o target/linux/zte/patches-7.3/470-pci-host-zte-zx279133.patch
+          curl -fsSL "$BASE/wifi-480-dts-pcie-msi.patch" -o target/linux/zte/patches-7.3/480-arm64-dts-zx279133-pcie-msi.patch
+          curl -fsSL "$BASE/wifi-490-dts-board.patch" -o target/linux/zte/patches-7.3/490-arm64-dts-zx279133-f7615mv30.patch
+          curl -fsSL "$BASE/wifi-openwrt-board.dts" -o target/linux/zte/dts/zx279133-f7615mv30-openwrt.dts
+          cat >> target/linux/zte/image/routers.mk <<'EOFDEV'
+
+          define Device/zte_zxhn-f7615mv30
+            DEVICE_VENDOR := ZTE
+            DEVICE_MODEL := ZXHN F7615MV30
+            DEVICE_DTS := zx279133-f7615mv30-openwrt
+            DEVICE_DTS_DIR := $(TOPDIR)/target/linux/zte/dts
+            SUPPORTED_DEVICES := zte,f7615mv30
+            DEVICE_PACKAGES := kmod-mt7915e mt7915-firmware kmod-usb3 kmod-gpio-button-hotplug \
+                  luci-base luci-mod-admin-full luci-theme-bootstrap luci-proto-ipv6 \
+                  luci-proto-ppp ppp ppp-mod-pppoe odhcp6c odhcpd-ipv6only \
+                  uhttpd uhttpd-mod-ubus openssh-sftp-server dnsmasq ethtool ip-full \
+                  firewall4 nftables-json kmod-nft-offload
+            IMAGES := sysupgrade.bin
+            IMAGE/sysupgrade.bin := sysupgrade-tar | append-metadata
+          endef
+          TARGET_DEVICES += zte_zxhn-f7615mv30
+          EOFDEV
+          sed -i 's/^# CONFIG_PCI is not set$/CONFIG_PCI=y/' target/linux/zte/zx279133/config-7.3
+          cat >> target/linux/zte/zx279133/config-7.3 <<'EOFCONF'
+          CONFIG_PCI_MSI_IRQ_DOMAIN=y
+          CONFIG_PCIE_ZX279133_HOST=y
+          EOFCONF
+
+      - name: Install feeds
+        run: |
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+
+      - name: Configure
+        run: |
+          cat > .config <<'EOF'
+          CONFIG_TARGET_zte=y
+          CONFIG_TARGET_zte_zx279133=y
+          CONFIG_TARGET_zte_zx279133_DEVICE_zte_zxhn-f7615mv30=y
+          CONFIG_TARGET_ROOTFS_INITRAMFS=y
+          EOF
+          make defconfig
+
+      - name: Download packages
+        run: make download -j8 || make download -j1
+
+      - name: Compile
+        run: make -j$(nproc) V=s
+
+      - name: Upload images
+        uses: actions/upload-artifact@v4
+        with:
+          name: f7615mv30-zwrt-images
+          path: bin/targets/zte/zx279133/*
+          if-no-files-found: warn
