@@ -20,7 +20,7 @@ jobs:
           BASE=https://raw.githubusercontent.com/rodsonw/zx279133-ponwrt-build/main
           mkdir -p target/linux/zte/patches-7.3 target/linux/zte/dts
           curl -fsSL "$BASE/wifi-470-pci-host.patch" -o target/linux/zte/patches-7.3/470-pci-host-zte-zx279133.patch
-          curl -fsSL "$BASE/wifi-480-dts-pcie-msi.patch" -o target/linux/zte/patches-7.3/480-arm64-dts-zx279133-pcie-msi.patch
+          curl -fsSL "$BASE/wifi-480-zwrt.patch" -o target/linux/zte/patches-7.3/480-arm64-dts-zx279133-pcie-msi.patch
           curl -fsSL "$BASE/wifi-490-dts-board.patch" -o target/linux/zte/patches-7.3/490-arm64-dts-zx279133-f7615mv30.patch
           curl -fsSL "$BASE/wifi-openwrt-board.dts" -o target/linux/zte/dts/zx279133-f7615mv30-openwrt.dts
           cat >> target/linux/zte/image/routers.mk <<'EOFDEV'
