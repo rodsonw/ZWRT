@@ -161,7 +161,7 @@ jobs:
             DEVICE_MODEL := ZXHN F7615MV30
             DEVICE_DTS := zx279133-f7615mv30-openwrt
             DEVICE_DTS_DIR := $(TOPDIR)/target/linux/zte/dts
-            RUPPORTED_DEVICES := zte,f7615mv30
+            SUPPORTED_DEVICES := zte,f7615mv30
             DEVICE_PACKAGES := kmod-mt7915e mt7915-firmware kmod-crypto-arc4 kmod-usb3 kmod-gpio-button-hotplug \
                   luci-base luci-mod-admin-full luci-theme-bootstrap luci-proto-ipv6 \
                   luci-proto-ppp ppp ppp-mod-pppoe odhcp6c odhcpd-ipv6only \
@@ -187,7 +187,7 @@ jobs:
           +#define SOCK_ASYNC_WAITDATA  SOCKWQ_ASYNC_WAITDATA
           +#endif
            #ifndef SOCKWQ_ASYNC_NOSPACE
-           #define SOCK_WQ_ASYNC_NOSPACE  SOCK_ASYNC_NOSPACE
+           #define SOCKWQ_ASYNC_NOSPACE   SOCK_ASYNC_NOSPACE
            #endif
           EOFNET
           cat > package/kernel/mac80211/patches/build/999-zwrt73-sysfs.patch <<'EOFSYS'
@@ -225,14 +225,14 @@ jobs:
            
           +#include <linux/hex.h>
            #include <linux/kernel.h>
-          #include <linux/device.h>
+           #include <linux/device.h>
            #include <linux/if.h>
           EOFDBG
           sed -i 's/DEPENDS+= +kmod-cfg80211 +kmod-crypto-cmac/DEPENDS+= +kmod-cfg80211 +kmod-crypto-arc4 +kmod-crypto-cmac/' package/kernel/mac80211/Makefile
           sed -i 's/^# CONFIG_PCI is not set$/CONFIG_PCI=y/' target/linux/zte/zx279133/config-7.3
           cat >> target/linux/zte/zx279133/config-7.3 <<'EOFCONF'
           CONFIG_PCI_MSI_IRQ_DOMAIN=y
-          CONFIG_PCIE_XP279133_HOST=y
+          CONFIG_PCIE_ZX279133_HOST=y
           CONFIG_CRYPTO_LIB_ARC4=m
           EOFCONF
 
@@ -254,7 +254,7 @@ jobs:
       - name: Download packages
         run: make download -j8 || make download -j1
 
-     - name: Compile
+      - name: Compile
         run: make -j$(nproc) V=s
 
       - name: Upload images
