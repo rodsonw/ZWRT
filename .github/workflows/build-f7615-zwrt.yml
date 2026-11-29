@@ -162,7 +162,7 @@ jobs:
             DEVICE_DTS := zx279133-f7615mv30-openwrt
             DEVICE_DTS_DIR := $(TOPDIR)/target/linux/zte/dts
             SUPPORTED_DEVICES := zte,f7615mv30
-            DEVICE_PACKAGES := kmod-mt7915e mt7915-firmware kmod-usb3 kmod-gpio-button-hotplug \
+            DEVICE_PACKAGES := kmod-mt7915e mt7915-firmware kmod-crypto-arc4 kmod-usb3 kmod-gpio-button-hotplug \
                   luci-base luci-mod-admin-full luci-theme-bootstrap luci-proto-ipv6 \
                   luci-proto-ppp ppp ppp-mod-pppoe odhcp6c odhcpd-ipv6only \
                   uhttpd uhttpd-mod-ubus openssh-sftp-server dnsmasq ethtool ip-full \
