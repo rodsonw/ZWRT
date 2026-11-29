@@ -172,6 +172,50 @@ jobs:
           endef
           TARGET_DEVICES += zte_zxhn-f7615mv30
           EOFDEV
+          mkdir -p package/kernel/mac80211/patches/build
+          cat > package/kernel/mac80211/patches/build/999-zwrt73-net.patch <<'EOFNET'
+          --- a/backport-include/linux/net.h
+          +++ b/backport-include/linux/net.h
+          @@ -4,6 +4,12 @@
+           #include <linux/static_key.h>
+           
+           
+          +#ifndef SOCK_ASYNC_NOSPACE
+          +#define SOCK_ASYNC_NOSPACE  SOCKWQ_ASYNC_NOSPACE
+          +#endif
+          +#ifndef SOCK_ASYNC_WAITDATA
+          +#define SOCK_ASYNC_WAITDATA  SOCKWQ_ASYNC_WAITDATA
+          +#endif
+           #ifndef SOCKWQ_ASYNC_NOSPACE
+           #define SOCKWQ_ASYNC_NOSPACE   SOCK_ASYNC_NOSPACE
+           #endif
+          EOFNET
+          cat > package/kernel/mac80211/patches/build/999-zwrt73-sysfs.patch <<'EOFSYS'
+          --- a/net/wireless/sysfs.c
+          +++ b/net/wireless/sysfs.c
+          @@ -8,6 +8,7 @@
+            * Copyright (C) 2020-2021, 2023-2024 Intel Corporation
+            */
+           
+          +#include <linux/hex.h>
+           #include <linux/device.h>
+           #include <linux/module.h>
+           #include <linux/netdevice.h>
+          @@ -154,11 +155,11 @@
+           #define WIPHY_PM_OPS NULL
+           #endif
+           
+          -static const void *wiphy_namespace(const struct device *d)
+          +static const struct ns_common *wiphy_namespace(const struct device *d)
+           {
+           	struct wiphy *wiphy = container_of(d, struct wiphy, dev);
+           
+          -	return wiphy_net(wiphy);
+          +	return &wiphy_net(wiphy)->ns;
+           }
+           
+           struct class ieee80211_class = {
+          EOFSYS
           sed -i 's/^# CONFIG_PCI is not set$/CONFIG_PCI=y/' target/linux/zte/zx279133/config-7.3
           cat >> target/linux/zte/zx279133/config-7.3 <<'EOFCONF'
           CONFIG_PCI_MSI_IRQ_DOMAIN=y
@@ -197,15 +241,6 @@ jobs:
 
       - name: Download packages
         run: make download -j8 || make download -j1
-      - name: Fix backports for kernel 7.3
-        run: |
-          make package/kernel/mac80211/prepare
-          B=$(find build_dir -maxdepth 4 -type d -name 'backports-*' | head -1)
-          test -n "$B"
-          sed -i "1i #include <linux/hex.h>" "$B/net/wireless/sysfs.c"
-          sed -i "s/\.namespace = wiphy_namespace,/\.namespace = (const struct ns_common *(*)(const struct device *))wiphy_namespace,/" "$B/net/wireless/sysfs.c"
-          sed -i '/#ifndef SOCKWQ_ASYNC_NOSPACE/i #ifndef SOCK_ASYNC_NOSPACE\n#define SOCK_ASYNC_NOSPACE SOCKWQ_ASYNC_NOSPACE\n#endif\n#ifndef SOCK_ASYNC_WAITDATA\n#define SOCK_ASYNC_WAITDATA SOCKWQ_ASYNC_WAITDATA\n#endif' "$B/backport-include/linux/net.h"
-
 
       - name: Compile
         run: make -j$(nproc) V=s
