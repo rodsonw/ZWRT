@@ -176,6 +176,8 @@ jobs:
           cat >> target/linux/zte/zx279133/config-7.3 <<'EOFCONF'
           CONFIG_PCI_MSI_IRQ_DOMAIN=y
           CONFIG_PCIE_ZX279133_HOST=y
+          CONFIG_CFG80211=m
+          CONFIG_CRYPTO_LIB_ARC4=m
           EOFCONF
 
       - name: Install feeds
@@ -195,6 +197,15 @@ jobs:
 
       - name: Download packages
         run: make download -j8 || make download -j1
+      - name: Fix backports for kernel 7.3
+        run: |
+          make package/kernel/mac80211/prepare
+          B=$(find build_dir -maxdepth 4 -type d -name 'backports-*' | head -1)
+          test -n "$B"
+          sed -i "1i #include <linux/hex.h>" "$B/net/wireless/sysfs.c"
+          sed -i "s/\.namespace = wiphy_namespace,/\.namespace = (const struct ns_common *(*)(const struct device *))wiphy_namespace,/" "$B/net/wireless/sysfs.c"
+          sed -i '/#ifndef SOCKWQ_ASYNC_NOSPACE/i #ifndef SOCK_ASYNC_NOSPACE\n#define SOCK_ASYNC_NOSPACE SOCKWQ_ASYNC_NOSPACE\n#endif\n#ifndef SOCK_ASYNC_WAITDATA\n#define SOCK_ASYNC_WAITDATA SOCKWQ_ASYNC_WAITDATA\n#endif' "$B/backport-include/linux/net.h"
+
 
       - name: Compile
         run: make -j$(nproc) V=s
