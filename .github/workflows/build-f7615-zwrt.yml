@@ -18,6 +18,8 @@ jobs:
       - name: Add F7615MV30 adaptation
         run: |
           BASE=https://raw.githubusercontent.com/rodsonw/zx279133-ponwrt-build/main
+          mkdir -p target/linux/generic/pending-7.3
+          curl -fsSL https://raw.githubusercontent.com/openwrt/openwrt/master/target/linux/generic/pending-6.18/731-net-permit-ieee80211_ptr-even-with-no-CFG82111-suppo.patch -o target/linux/generic/pending-7.3/731-net-permit-ieee80211_ptr.patch
           mkdir -p target/linux/zte/patches-7.3 target/linux/zte/dts
           curl -fsSL "$BASE/wifi-470-pci-host.patch" -o target/linux/zte/patches-7.3/470-pci-host-zte-zx279133.patch
           curl -fsSL "$BASE/wifi-490-dts-board.patch" -o target/linux/zte/patches-7.3/490-arm64-dts-zx279133-f7615mv30.patch
