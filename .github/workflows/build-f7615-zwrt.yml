@@ -144,6 +144,30 @@ jobs:
           					<0 0 0 4 &gic GIC_SPI 161 IRQ_TYPE_LEVEL_HIGH>;
           			status = "disabled";
           		};
+          
+          pcie0_pins: pcie0-pins {
+          	function = "pcie0";
+          	pins = "p4-2", "p4-3";
+          	configs = [00 00];
+          };
+          
+          pcie1_pins: pcie1-pins {
+          	function = "pcie1";
+          	pins = "p4-4", "p4-5";
+          	configs = [00 00];
+          };
+          
+          &pcie0 {
+          	pinctrl-names = "default";
+          	pinctrl-0 = <&pcie0_pins>;
+          	target-speed = <2>;
+          };
+          
+          &pcie1 {
+          	pinctrl-names = "default";
+          	pinctrl-0 = <&pcie1_pins>;
+          	target-speed = <1>;
+          };
           EOFBLOCK
           python3 - <<'PYINS'
           p = 'target/linux/zte/files/arch/arm64/boot/dts/zte/zx279133.dtsi'
