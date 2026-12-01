@@ -192,6 +192,51 @@ jobs:
           endef
           TARGET_DEVICES += zte_zxhn-f7615mv30
           EOFDEV
+          cat > target/linux/zte/patches-7.3/111-pcie-pinctrl.patch <<'EOFPCIE'
+          --- a/drivers/pinctrl/pinctrl-zx279133.c
+          +++ b/drivers/pinctrl/pinctrl-zx279133.c
+          @@ -72,5 +72,7 @@
+           };
+           
+           static const char * const zx279133_pon_ben_groups[] = { "p2-2" };
+          +static const char * const zx279133_pcie0_groups[] = { "p4-2", "p4-3" };
+          +static const char * const zx279133_pcie1_groups[] = { "p4-4", "p4-5" };
+           
+           enum zx279133_mux_function {
+          @@ -79,6 +81,8 @@
+           	ZX279133_MUX_PWM,
+           	ZX279133_MUX_I2C0,
+           	ZX279133_MUX_PON_BEN,
+          +	ZX279133_MUX_PCIE0,
+          +	ZX279133_MUX_PCIE1,
+           };
+           
+           static const struct pinfunction zx279133_functions[] = {
+          @@ -93,3 +97,7 @@
+           	PINCTRL_PINFUNCTION("pon_ben", zx279133_pon_ben_groups,
+           			    ARRAY_SIZE(zx279133_pon_ben_groups)),
+          +	PINCTRL_PINFUNCTION("pcie0", zx279133_pcie0_groups,
+          +			    ARRAY_SIZE(zx279133_pcie0_groups)),
+          +	PINCTRL_PINFUNCTION("pcie1", zx279133_pcie1_groups,
+          +			    ARRAY_SIZE(zx279133_pcie1_groups)),
+           };
+          @@ -247,7 +255,15 @@
+           	case ZX279133_MUX_PON_BEN:
+           		if (group != 27)
+           			return -EINVAL;
+           		return zx279133_set_pin_mux(pctldev, group, 0);
+          +	case ZX279133_MUX_PCIE0:
+          +		if (group != 58 && group != 59)
+          +			return -EINVAL;
+          +		return zx279133_set_pin_mux(pctldev, group, 0);
+          +	case ZX279133_MUX_PCIE1:
+          +		if (group != 60 && group != 61)
+          +			return -EINVAL;
+          +		return zx279133_set_pin_mux(pctldev, group, 0);
+           	default:
+           		return -EINVAL;
+           	}
+          EOFPCIE
           mkdir -p package/kernel/mac80211/patches/build
           cat > package/kernel/mac80211/patches/build/999-zwrt73-net.patch <<'EOFNET'
           --- a/backport-include/linux/net.h
