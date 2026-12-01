@@ -71,6 +71,9 @@ jobs:
           		 * the shared PCIe PHY and the 25 MHz reference un-gated.
           		 */
           		pcie0: pcie@15200000 {
+          			pinctrl-names = "default";
+          			pinctrl-0 = <&pcie0_pins>;
+          			target-speed = <2>;
           			compatible = "zte,zx279133-pcie";
           			device_type = "pci";
           			#address-cells = <3>;
@@ -111,6 +114,9 @@ jobs:
           		 * System IRQ GIC_SPI 156 edge-rising, INTx 164..161.
           		 */
           		pcie1: pcie@15202000 {
+          			pinctrl-names = "default";
+          			pinctrl-0 = <&pcie1_pins>;
+          			target-speed = <1>;
           			compatible = "zte,zx279133-pcie";
           			device_type = "pci";
           			#address-cells = <3>;
@@ -155,18 +161,6 @@ jobs:
           	function = "pcie1";
           	pins = "p4-4", "p4-5";
           	configs = [00 00];
-          };
-          
-          &pcie0 {
-          	pinctrl-names = "default";
-          	pinctrl-0 = <&pcie0_pins>;
-          	target-speed = <2>;
-          };
-          
-          &pcie1 {
-          	pinctrl-names = "default";
-          	pinctrl-0 = <&pcie1_pins>;
-          	target-speed = <1>;
           };
           EOFBLOCK
           python3 - <<'PYINS'
