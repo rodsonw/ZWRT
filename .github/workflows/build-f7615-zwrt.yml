@@ -174,7 +174,7 @@ jobs:
           s = open(p).read()
           block = open('/tmp/pcie-msi.dtsi').read()
           marker = '\t};\n};'
-          i = s.rfind(marker)
+          i = s.rfind(marker) + len('\t};\n')
           if i < 0:
               raise SystemExit('soc/root closing marker not found')
           s = s[:i] + block + s[i:]
