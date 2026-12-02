@@ -192,7 +192,7 @@ jobs:
           endef
           TARGET_DEVICES += zte_zxhn-f7615mv30
           EOFDEV
-          cat > target/linux/zte/patches-7.3/111-pcie-pinctrl.patch <<'EOFPCIE'
+          cat > target/linux/zte/patches-7.3/471-pcie-pinctrl.patch <<'EOFPCIE'
           --- a/drivers/pinctrl/pinctrl-zx279133.c
           +++ b/drivers/pinctrl/pinctrl-zx279133.c
           @@ -72,5 +72,7 @@
@@ -237,7 +237,7 @@ jobs:
            		return -EINVAL;
            	}
           EOFPCIE
-          cat > target/linux/zte/patches-7.3/112-pcie-phy-init.patch <<'EOFPOWER'
+          cat > target/linux/zte/patches-7.3/472-pcie-phy-init.patch <<'EOFPOWER'
           --- a/drivers/pci/controller/dwc/pcie-zx279133.c
           +++ b/drivers/pci/controller/dwc/pcie-zx279133.c
           @@ -27,6 +27,7 @@
